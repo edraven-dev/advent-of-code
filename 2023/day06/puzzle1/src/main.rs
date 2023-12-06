@@ -1,7 +1,6 @@
 use std::fs::read_to_string;
 
 fn main() {
-    println!("Hello, world!");
     let input = read_input("../input.txt");
     let races = parse_races(&input);
     let product: u32 = races.into_iter().map(calculate_wins_count).product();
