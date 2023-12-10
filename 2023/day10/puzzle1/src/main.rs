@@ -9,28 +9,25 @@ fn main() {
     let possible_moves = get_possible_moves();
     let starting_point = get_starting_point(&pipes_map);
     pipe_loop.push(starting_point);
-    let first_move = possible_moves
+    let mut current_move = possible_moves
         .values()
         .find_map(|moves| get_next_move(moves, starting_point, None, &pipes_map))
         .unwrap();
-    pipe_loop.push(first_move);
-    let (mut current_char_x, mut current_char_y) = pipe_loop.last().unwrap();
-    while pipes_map[current_char_x][current_char_y] != 'S' {
-        let current_char = pipes_map[current_char_x][current_char_y];
+    while pipes_map[current_move.0][current_move.1] != 'S' {
+        pipe_loop.push(current_move);
+        let current_char = pipes_map[current_move.0][current_move.1];
         let last_char_possible_moves = possible_moves.get(&current_char).unwrap();
         let next_move = get_next_move(
             last_char_possible_moves,
-            (current_char_x, current_char_y),
+            (current_move.0, current_move.1),
             Some(pipe_loop[pipe_loop.len() - 2]),
             &pipes_map,
         )
         .unwrap();
-        pipe_loop.push(next_move);
-        current_char_x = next_move.0;
-        current_char_y = next_move.1;
+        current_move = next_move;
     }
 
-    println!("Steps count: {:?}", pipe_loop.len() / 2);
+    println!("Steps count: {}", pipe_loop.len() / 2);
 }
 
 fn get_next_move(
@@ -57,27 +54,21 @@ fn get_possible_moves() -> HashMap<char, HashMap<(i32, i32), Vec<char>>> {
             '|',
             HashMap::from([
                 ((-1, 0), vec!['|', 'L', 'J', '7', 'F', 'S']),
-                // ((0, -1), vec![]),
-                // ((0, 1), vec![]),
                 ((1, 0), vec!['|', 'L', 'J', '7', 'F', 'S']),
             ]),
         ),
         (
             '-',
             HashMap::from([
-                // ((-1, 0), vec![]),
                 ((0, -1), vec!['-', 'L', 'F', 'S']),
                 ((0, 1), vec!['-', 'J', '7', 'S']),
-                // ((1, 0), vec![]),
             ]),
         ),
         (
             'L',
             HashMap::from([
                 ((-1, 0), vec!['|', '7', 'F', 'S']),
-                // ((0, -1), vec![]),
                 ((0, 1), vec!['-', '7', 'J', 'S']),
-                // ((1, 0), vec![]),
             ]),
         ),
         (
@@ -85,15 +76,11 @@ fn get_possible_moves() -> HashMap<char, HashMap<(i32, i32), Vec<char>>> {
             HashMap::from([
                 ((-1, 0), vec!['|', '7', 'F', 'S']),
                 ((0, -1), vec!['-', 'L', 'F', 'S']),
-                // ((0, 1), vec![]),
-                // ((1, 0), vec![]),
             ]),
         ),
         (
             'F',
             HashMap::from([
-                // ((-1, 0), vec![]),
-                // ((0, -1), vec![]),
                 ((0, 1), vec!['-', 'J', '7', 'S']),
                 ((1, 0), vec!['|', 'L', 'J', 'S']),
             ]),
@@ -101,21 +88,10 @@ fn get_possible_moves() -> HashMap<char, HashMap<(i32, i32), Vec<char>>> {
         (
             '7',
             HashMap::from([
-                // ((-1, 0), vec![]),
                 ((0, -1), vec!['-', 'L', 'F', 'S']),
-                // ((0, 1), vec![]),
                 ((1, 0), vec!['|', 'L', 'J', 'S']),
             ]),
         ),
-        // (
-        //     '.',
-        //     HashMap::from([
-        //         ((-1, 0), vec![]),
-        //         ((0, -1), vec![]),
-        //         ((0, 1), vec![]),
-        //         ((1, 0), vec![]),
-        //     ]),
-        // ),
     ])
 }
 
