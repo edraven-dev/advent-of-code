@@ -28,36 +28,40 @@ impl Grid {
             Some(column)
         }
     }
+
+    fn transpose(&self) -> Self {
+        let mut grid: Vec<Vec<char>> = Vec::new();
+        for i in 0..self.grid[0].len() {
+            grid.push(self.get_column(i).unwrap());
+        }
+        Self::new(grid)
+    }
 }
 
 fn main() {
     let grid_wrappers = parse_input("../input.txt");
 
     let sum = grid_wrappers.into_iter().fold(0, |acc, grid_wrapper| {
-        acc + find_reflection_line(&grid_wrapper, &true)
-            .unwrap_or_else(|| find_reflection_line(&grid_wrapper, &false).unwrap_or(0) * 100)
+        acc + find_reflection_line(&grid_wrapper)
+            .unwrap_or_else(|| find_reflection_line(&grid_wrapper.transpose()).unwrap_or(0) * 100)
     });
 
     println!("Sum: {}", sum);
 }
 
-fn find_reflection_line(grid_wrapper: &Grid, is_vertical: &bool) -> Option<usize> {
-    let len = if is_vertical == &true {
-        grid_wrapper.get_row(0)?.len()
-    } else {
-        grid_wrapper.get_column(0)?.len()
-    };
+fn find_reflection_line(grid_wrapper: &Grid) -> Option<usize> {
+    let len = grid_wrapper.get_row(0)?.len();
     let middle_index = len / 2;
 
     for i in (0..middle_index).rev() {
-        let reflection_line = find_reflection(grid_wrapper, len, i, is_vertical, &true);
+        let reflection_line = find_reflection(grid_wrapper, len, i, &true);
         if reflection_line.is_some() {
             return reflection_line;
         }
     }
 
     for i in middle_index..len - 1 {
-        let reflection_line = find_reflection(grid_wrapper, len, i, is_vertical, &false);
+        let reflection_line = find_reflection(grid_wrapper, len, i, &false);
         if reflection_line.is_some() {
             return reflection_line;
         }
@@ -70,7 +74,6 @@ fn find_reflection(
     grid_wrapper: &Grid,
     len: usize,
     i: usize,
-    is_vertical: &bool,
     is_first_half: &bool,
 ) -> Option<usize> {
     let (mut j, mut k) = (i as i32, i + 1);
@@ -80,14 +83,8 @@ fn find_reflection(
         } else {
             k < len
         } {
-            if is_vertical == &true {
-                if grid_wrapper.get_column(j as usize)? != grid_wrapper.get_column(k)? {
-                    break 'found_ref None;
-                }
-            } else {
-                if grid_wrapper.get_row(j as usize)? != grid_wrapper.get_row(k)? {
-                    break 'found_ref None;
-                }
+            if grid_wrapper.get_column(j as usize)? != grid_wrapper.get_column(k)? {
+                break 'found_ref None;
             }
             j -= 1;
             k += 1;
