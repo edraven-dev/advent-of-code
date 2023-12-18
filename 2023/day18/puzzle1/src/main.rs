@@ -5,64 +5,51 @@ use std::path::Path;
 fn main() {
     let input = parse_input("../input.txt");
 
+    let polygon_boundary_points_count: i32 = input.iter().map(|(_, steps)| steps).sum();
     let mut polygon_boundary_points = Vec::new();
-    polygon_boundary_points.push((0, 0));
     for (direction, steps) in input {
+        let (last_row, last_col) = if !polygon_boundary_points.is_empty() {
+            polygon_boundary_points[polygon_boundary_points.len() - 1]
+        } else {
+            (0, 0)
+        };
         match direction {
             'R' => {
-                let (last_row, last_col) =
-                    polygon_boundary_points[polygon_boundary_points.len() - 1];
-                for col in (last_col + 1)..(last_col + steps + 1) {
-                    polygon_boundary_points.push((last_row.clone(), col));
-                }
+                polygon_boundary_points.push((last_row, last_col + steps));
             }
             'L' => {
-                let (last_row, last_col) =
-                    polygon_boundary_points[polygon_boundary_points.len() - 1];
-                for col in ((last_col - steps)..(last_col)).rev() {
-                    polygon_boundary_points.push((last_row.clone(), col));
-                }
+                polygon_boundary_points.push((last_row, last_col - steps));
             }
             'D' => {
-                let (last_row, last_col) =
-                    polygon_boundary_points[polygon_boundary_points.len() - 1];
-                for row in (last_row + 1)..(last_row + steps + 1) {
-                    polygon_boundary_points.push((row, last_col.clone()));
-                }
+                polygon_boundary_points.push((last_row + steps, last_col));
             }
             'U' => {
-                let (last_row, last_col) =
-                    polygon_boundary_points[polygon_boundary_points.len() - 1];
-                for row in ((last_row - steps)..(last_row)).rev() {
-                    polygon_boundary_points.push((row, last_col.clone()));
-                }
+                polygon_boundary_points.push((last_row - steps, last_col));
             }
             _ => panic!("Invalid direction"),
         }
     }
-    polygon_boundary_points.pop(); // remove doubled (0, 0)
-    let polygon_boundary_points_count = polygon_boundary_points.len() as i32;
     let polygon_area = shoelace_formula(&polygon_boundary_points);
     let interior_points_count = polygon_area - (polygon_boundary_points_count / 2) + 1;
 
     println!(
-        "{:?}",
+        "Cubic meters: {}",
         interior_points_count + polygon_boundary_points_count
     );
 }
 
 fn shoelace_formula(vertices: &Vec<(i32, i32)>) -> i32 {
-    let mut sum1 = 0.0;
-    let mut sum2 = 0.0;
+    let mut sum1 = 0;
+    let mut sum2 = 0;
     let n = vertices.len();
 
     for i in 0..n {
         let j = (i + 1) % n;
-        sum1 += vertices[i].0 as f64 * vertices[j].1 as f64;
-        sum2 += vertices[j].0 as f64 * vertices[i].1 as f64;
+        sum1 += vertices[i].0 * vertices[j].1;
+        sum2 += vertices[j].0 * vertices[i].1;
     }
 
-    ((sum1 - sum2) / 2.0).abs() as i32
+    ((sum1 - sum2) / 2).abs()
 }
 
 fn parse_input<P>(filename: P) -> Vec<(char, i32)>
@@ -73,9 +60,9 @@ where
     for line in read_lines(filename) {
         if let Ok(ip) = line {
             let line = ip;
-            let mut asdf = line.split_whitespace();
-            let direction = asdf.next().unwrap().chars().next().unwrap();
-            let steps = asdf.next().unwrap().parse::<i32>().unwrap();
+            let mut splitted_line = line.split_whitespace();
+            let direction = splitted_line.next().unwrap().chars().next().unwrap();
+            let steps = splitted_line.next().unwrap().parse::<i32>().unwrap();
             result.push((direction, steps));
         }
     }
