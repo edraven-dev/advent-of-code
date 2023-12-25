@@ -106,7 +106,9 @@ fn dfs(
 
     seen.insert(start);
     for (next_point, value) in graph.get(&start).unwrap() {
-        steps = max(steps, dfs(*next_point, end, graph, seen) + value);
+        if !seen.contains(next_point) {
+            steps = max(steps, dfs(*next_point, end, graph, seen) + value);
+        }
     }
     seen.remove(&start);
 
