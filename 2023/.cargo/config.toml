@@ -1,0 +1,9 @@
+[env]
+# day24/puzzle2 uses z3 with "static-link-z3", which builds the bundled Z3 sources with CMake.
+# That CMakeLists.txt declares cmake_minimum_required(VERSION < 3.5), which CMake 4+ rejects;
+# this makes CMake configure it with 3.5 policies instead.
+CMAKE_POLICY_VERSION_MINIMUM = "3.5"
+# The bundled Z3 4.12.1 has a typo (m_low_bound) inside a template that is never instantiated.
+# GCC 15+ rejects errors in uninstantiated template bodies by default; turn that check off for Z3
+# (the only C++ built in this workspace).
+CXXFLAGS = "-Wno-template-body"
