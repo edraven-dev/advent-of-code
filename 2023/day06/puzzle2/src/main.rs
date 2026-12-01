@@ -32,7 +32,7 @@ fn parse_race(input: &str) -> (u64, u64) {
             values
                 .trim()
                 .split_whitespace()
-                .fold(String::new(), |acc, value| (acc + value))
+                .fold(String::new(), |acc, value| acc + value)
         })
         .collect();
     (lines[0].parse().unwrap(), lines[1].parse().unwrap())
